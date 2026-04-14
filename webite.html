@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Unique Art Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: end;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="file"], input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]:hover, input[type="text"]:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .art-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .art-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .art-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .art-info {
+            padding: 20px;
+        }
+
+        .art-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .art-style {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .art-date {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,0,0,0.8);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .art-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            grid-column: 1 / -1;
+            padding: 60px;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .upload-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 My Unique Art</h1>
+            <p class="subtitle">Showcase your original images and cartoons</p>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number" id="totalArts">0</span>
+                    Total Creations
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="uniqueStyles">0</span>
+                    Unique Styles
+                </div>
+            </div>
+        </header>
+
+        <section class="upload-section">
+            <form id="uploadForm" class="upload-form">
+                <div class="form-group">
+                    <label for="artTitle">Art Title</label>
+                    <input type="text" id="artTitle" placeholder="e.g., 'Cyberpunk Cityscape'" required>
+                </div>
+                <div class="form-group">
+                    <label for="artStyle">Unique Style</label>
+                    <select id="artStyle" required>
+                        <option value="">Select or create style</option>
+                        <option value="cartoon">Cartoon</option>
+                        <option value="digital-art">Digital Art</option>
+                        <option value="watercolor">Watercolor</option>
+                        <option value="pixel-art">Pixel Art</option>
+                        <option value="sketch">Sketch</option>
+                        <option value="cyberpunk">Cyberpunk</option>
+                        <option value="surreal">Surreal</option>
+                        <option value="minimalist">Minimalist</option>
+                        <option value="custom">Custom Style</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="artImage">Upload Image</label>
+                    <input type="file" id="artImage" accept="image/*" required>
+                </div>
+                <button type="submit" class="upload-btn">🚀 Upload Art</button>
+            </form>
+        </section>
+
+        <section class="gallery" id="gallery">
+            <div class="empty-state">
+                <h2>No art yet!</h2>
+                <p>Upload your first unique creation above 👆</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        class ArtGallery {
+            constructor() {
+                this.arts = JSON.parse(localStorage.getItem('myArts')) || [];
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.render();
+            }
+
+            bindEvents() {
+                document.getElementById('uploadForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleUpload();
+                });
+
+                document.getElementById('artStyle').addEventListener('change', (e) => {
+                    if (e.target.value === 'custom') {
+                        const customStyle = prompt('Enter your custom style name:');
+                        if (customStyle) {
+                            const select = e.target;
+                            const option = document.createElement('option');
+                            option.value = option.text = customStyle.toLowerCase().replace(/\s+/g, '-');
+                            select.appendChild(option);
+                            select.value = option.value;
+                        } else {
+                            e.target.value = '';
+                        }
+                    }
+                });
+            }
+
+            handleUpload() {
+                const title = document.getElementById('artTitle').value;
+                const style = document.getElementById('artStyle').value;
+                const file = document.getElementById('artImage').files[0];
+
+                if (!title || !style || !file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const art = {
+                        id: Date.now(),
+                        title,
+                        style,
+                        image: e.target.result,
+                        date: new Date().toLocaleDateString()
+                    };
+
+                    this.arts.unshift(art);
+                    this.saveToStorage();
+                    this.render();
+                    this.clearForm();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            deleteArt(id) {
+                this.arts = this.arts.filter(art => art.id !== id);
+                this.saveToStorage();
+                this.render();
+            }
+
+            saveToStorage() {
+                localStorage.setItem('myArts', JSON.stringify(this.arts));
+            }
+
+            clearForm() {
+                document.getElementById('uploadForm').reset();
+            }
+
+            render() {
+                const gallery = document.getElementById('gallery');
+                const total = document.getElementById('totalArts');
+                const uniqueStyles = document.getElementById('uniqueStyles');
+
+                if (this.arts.length === 0) {
+                    gallery.innerHTML = `
+                        <div class="empty-state">
+                            <h2>No art yet!</h2>
+                            <p>Upload your first unique creation above 👆</p>
+                        </div>
+                    `;
+                } else {
+                    gallery.innerHTML = this.arts.map(art => `
+                        <div class="art-card">
+                            <img src="${art.image}" alt="${art.title}" class="art-image" 
+                                 onclick="window.galleryApp.viewFull('${art.image}')"
+                                 loading="lazy">
+                            <button class="delete-btn" onclick="window.galleryApp.deleteArt(${art.id})">
+                                ✕
+                            </button>
+                            <div class="art-info">
+                                <div class="art-title">${art.title}</div>
+                                <div class="art-style">#${art.style.replace(/-/g, ' ')}</div>
+                                <div class="art-date">${art.date}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                total.textContent = this.arts.length;
+                uniqueStyles.textContent = new Set(this.arts.map(a => a.style)).size;
+            }
+
+            viewFull(imageSrc) {
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.9);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                `;
+                modal.innerHTML = `
+                    <img src="${imageSrc}" style="
+                        max-width: 90%;
+                        max-height: 90%;
+                        border-radius: 10px;
+                        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+                    ">
+                    <button onclick="this.parentElement.remove()" style="
+                        position: absolute;
+                        top: 20px;
+                        right: 20px;
+                        background: none;
+                        border: none;
+                        color: white;
+                        font-size: 30px;
+                        cursor: pointer;
+                    ">×</button>
+                `;
+                document.body.appendChild(modal);
+            }
+        }
+
+        // Initialize the app
+        window.galleryApp = new ArtGallery();
+    </script>
+</body>
+</html>
